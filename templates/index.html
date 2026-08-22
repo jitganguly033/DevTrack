@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevTrack — Developer Productivity</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="app">
+    <aside class="sidebar">
+        <div class="brand">🚀 <span>DevTrack</span></div>
+
+        <div class="profile-mini">
+            <div class="avatar">S</div>
+            <div><strong>JIT</strong><small>Developer</small></div>
+        </div>
+
+        <nav>
+            <a class="active" href="#dashboard">⌂ Dashboard</a>
+            <a href="#dsa">◈ DSA Tracker</a>
+            <a href="#editor">⌘ Code Editor</a>
+            <a href="#projects">▣ Projects</a>
+            <a href="#dsa-analytics">◒ Analytics</a>
+            <a href="#goals">◎ Goals</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="tip-small"><span>💡</span><p>Small progress every day creates big results.</p></div>
+        </div>
+    </aside>
+
+    <main class="main">
+        <header class="topbar">
+            <div>
+                <p class="eyebrow">DEVELOPER PRODUCTIVITY</p>
+                <h1 id="dashboard">WELCOME, JIT 👋</h1>
+                <p class="sub">Here is your coding progress at a glance.</p>
+            </div>
+            <button class="today">📅 Today</button>
+        </header>
+
+        <section class="stats-grid">
+            <div class="stat-card"><div class="stat-icon purple">◈</div><div><span>Problems Solved</span><strong>{{ stats.problems }}</strong><small>+12 this month</small></div></div>
+            <div class="stat-card"><div class="stat-icon blue">⌁</div><div><span>Coding Hours</span><strong>{{ stats.hours }}</strong><small>+8.4% this week</small></div></div>
+            <div class="stat-card"><div class="stat-icon green">◆</div><div><span>Skill Progress</span><strong>{{ stats.skills }}%</strong><small>+5% this month</small></div></div>
+            <div class="stat-card"><div class="stat-icon orange">🔥</div><div><span>Current Streak</span><strong>{{ stats.streak }} days</strong><small>Personal best: 18</small></div></div>
+        </section>
+
+        <section class="grid-two" id="analytics">
+            <div class="panel activity-panel">
+                <div class="panel-head"><div><h2>Coding Activity</h2><p>Hours spent coding this week</p></div><span class="badge">This Week</span></div>
+                <div class="bars">
+                    {% for s in sessions %}
+                    <div class="bar-wrap">
+                        <div class="bar" style="height: {{ (s.hours / 4 * 145)|int }}px"><span>{{ s.hours }}h</span></div>
+                        <small>{{ s.session_date }}</small>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="panel skill-panel">
+                <div class="panel-head"><div><h2>Skill Progress</h2><p>Your current technical skills</p></div></div>
+                {% for name, value in [("Python",82),("HTML / CSS",90),("JavaScript",61),("SQL",70),("DSA",64)] %}
+                <div class="skill">
+                    <div><span>{{ name }}</span><b>{{ value }}%</b></div>
+                    <div class="progress"><i style="width:{{ value }}%"></i></div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="panel analytics-panel" id="dsa-analytics">
+        <div class="panel-head">
+            <div><h2>DSA Analytics</h2><p>Understand where you are improving.</p></div>
+            <span class="badge">Live from SQLite</span>
+        </div>
+        <div class="analytics-cards">
+            <div class="analytics-card">
+                <span>Easy</span><strong id="easyCount">0</strong><small>solved</small>
+            </div>
+            <div class="analytics-card">
+                <span>Medium</span><strong id="mediumCount">0</strong><small>solved</small>
+            </div>
+            <div class="analytics-card">
+                <span>Hard</span><strong id="hardCount">0</strong><small>solved</small>
+            </div>
+            <div class="analytics-card">
+                <span>Top Topic</span><strong id="topTopic">—</strong><small id="topTopicCount">0 problems</small>
+            </div>
+        </div>
+    </section>
+
+    <section class="panel editor-panel" id="editor">
+            <div class="editor-ribbon">⌘ CODE EDITOR · PYTHON WORKSPACE</div>
+            <div class="panel-head">
+                <div><h2>⌘ Code Editor</h2><p>Run small Python programs with output, errors and execution time.</p></div>
+                <div class="editor-actions">
+                    <select id="language"><option>Python</option><option>HTML</option><option>CSS</option></select>
+                    <button class="secondary" onclick="clearEditor()">Clear</button>
+                    <button class="primary" onclick="saveSnippet()">💾 Save</button>
+                </div>
+            </div>
+
+            <div class="editor-shell">
+                <div class="line-numbers" id="lineNumbers">1</div>
+                <textarea id="codeEditor" spellcheck="false">def calculate(a, b):
+    result = a + b
+    return result
+
+print(calculate(10, 5))</textarea>
+            </div>
+
+            <div class="console">
+                <div class="console-head"><span>OUTPUT CONSOLE</span><button onclick="clearOutput()">Clear</button></div>
+                <pre id="output">Ready. Press "Run Code" to analyze your snippet.</pre>
+            </div>
+
+            <div class="editor-bottom">
+                <span id="editorStatus">Python • 0 lines</span>
+                <button class="run-btn" onclick="runCode()">▶ Run Code</button>
+            </div>
+
+            <div class="saved-snippets">
+                <div class="saved-head"><h3>Saved Snippets</h3><span>Stored in SQLite</span></div>
+                <div id="snippetList">
+                    {% if snippets %}
+                        {% for s in snippets %}
+                        <button class="snippet-item" onclick="loadSnippet({{ s.id }})">
+                            <strong>{{ s.name }}</strong>
+                            <small>{{ s.language }} · {{ s.created_at }}</small>
+                        </button>
+                        {% endfor %}
+                    {% else %}
+                        <p class="empty">No saved snippets yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </section>
+
+        <section class="panel" id="dsa">
+            <div class="panel-head">
+                <div><h2>DSA Tracker</h2><p>Keep track of the problems you solve.</p></div>
+                <button class="primary" onclick="openModal('problemModal')">+ Add Problem</button>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Problem</th><th>Topic</th><th>Difficulty</th><th>Solved</th></tr></thead>
+                    <tbody>
+                    {% for p in problems %}
+                        <tr>
+                            <td><strong>{{ p.title }}</strong></td>
+                            <td><span class="topic">{{ p.topic }}</span></td>
+                            <td><span class="difficulty {{ p.difficulty|lower }}">{{ p.difficulty }}</span></td>
+                            <td>✓ {{ p.solved_at }}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="panel" id="projects">
+            <div class="panel-head">
+                <div><h2>Projects</h2><p>Track your portfolio projects and development progress.</p></div>
+                <button class="primary" onclick="openModal('projectModal')">+ Add Project</button>
+            </div>
+            <div class="project-grid">
+            {% for p in projects %}
+                <article class="project-card">
+                    <div class="project-top"><div class="project-icon">◫</div><span class="status">{{ p.status }}</span></div>
+                    <h3>{{ p.name }}</h3><p>{{ p.tech }}</p>
+                    <div class="project-progress"><div><span>Progress</span><b>{{ p.progress }}%</b></div><div class="progress"><i style="width:{{ p.progress }}%"></i></div></div>
+                    {% if p.github %}<a class="github" href="{{ p.github }}" target="_blank">View GitHub →</a>{% endif %}
+                </article>
+            {% endfor %}
+            </div>
+        </section>
+
+        <section class="panel" id="goals">
+            <div class="panel-head"><div><h2>Goals</h2><p>Stay focused on your next milestone.</p></div></div>
+            <div class="goal-grid">
+            {% for g in goals %}
+                {% set pct = ((g.current / g.target) * 100)|round|int if g.target else 0 %}
+                <div class="goal-card">
+                    <div class="goal-icon">🎯</div>
+                    <div class="goal-info"><h3>{{ g.title }}</h3><p>{{ g.current }} / {{ g.target }} completed</p><div class="progress"><i style="width:{{ [pct, 100]|min }}%"></i></div><small>Deadline: {{ g.deadline }}</small></div>
+                    <strong>{{ pct }}%</strong>
+                </div>
+            {% endfor %}
+            </div>
+        </section>
+
+        <footer>DevTrack · HTML + CSS + Python + Flask + SQLite</footer>
+    </main>
+</div>
+
+<div class="modal" id="problemModal">
+    <div class="modal-box"><button class="close" onclick="closeModal('problemModal')">×</button><h2>Add DSA Problem</h2>
+        <form method="POST" action="{{ url_for('add_problem') }}">
+            <input name="title" placeholder="Problem title" required>
+            <input name="topic" placeholder="Topic e.g. Arrays" required>
+            <select name="difficulty"><option>Easy</option><option>Medium</option><option>Hard</option></select>
+            <button class="primary" type="submit">Save Problem</button>
+        </form>
+    </div>
+</div>
+
+<div class="modal" id="projectModal">
+    <div class="modal-box"><button class="close" onclick="closeModal('projectModal')">×</button><h2>Add Project</h2>
+        <form method="POST" action="{{ url_for('add_project') }}">
+            <input name="name" placeholder="Project name" required>
+            <input name="tech" placeholder="Technologies" required>
+            <input name="progress" type="number" min="0" max="100" placeholder="Progress %" required>
+            <select name="status"><option>In Progress</option><option>Planning</option><option>Completed</option><option>On Hold</option></select>
+            <input name="github" placeholder="GitHub URL (optional)">
+            <button class="primary" type="submit">Save Project</button>
+        </form>
+    </div>
+</div>
+
+<script>
+const editor = document.getElementById("codeEditor");
+const lines = document.getElementById("lineNumbers");
+const status = document.getElementById("editorStatus");
+
+function updateEditorUI() {
+    const count = editor.value.split("\n").length;
+    lines.innerHTML = Array.from({length: count}, (_, i) => i + 1).join("<br>");
+    status.textContent = "Python • " + count + " lines";
+}
+
+editor.addEventListener("input", updateEditorUI);
+editor.addEventListener("scroll", () => {
+    lines.scrollTop = editor.scrollTop;
+});
+updateEditorUI();
+
+function clearEditor() {
+    editor.value = "";
+    document.getElementById("output").textContent = "Editor cleared.";
+    updateEditorUI();
+    editor.focus();
+}
+
+function clearOutput() {
+    document.getElementById("output").textContent = "Console cleared.";
+}
+
+async function runCode() {
+    const code = editor.value;
+    const output = document.getElementById("output");
+
+    if (!code.trim()) {
+        output.textContent = "Please enter some Python code.";
+        return;
+    }
+
+    output.textContent = "Running Python...";
+
+    try {
+        const response = await fetch("/run-code", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({code: code})
+        });
+
+        const data = await response.json();
+
+        if (data.status === "success") {
+            output.textContent =
+                "✓ Execution successful\n\n" +
+                data.output +
+                "\n\nExecution time: " + data.execution_time + " ms";
+        } else {
+            output.textContent =
+                "✕ " + (data.status || "Execution failed").toUpperCase() +
+                "\n\n" + data.output +
+                (data.execution_time
+                    ? "\n\nExecution time: " + data.execution_time + " ms"
+                    : "");
+        }
+    } catch (error) {
+        output.textContent = "Connection error: " + error.message;
+    }
+}
+
+async function loadAnalytics() {
+    try {
+        const response = await fetch("/api/analytics");
+        const data = await response.json();
+
+        const difficulty = Object.fromEntries(
+            data.difficulty.map(item => [item.difficulty, item.count])
+        );
+
+        document.getElementById("easyCount").textContent = difficulty.Easy || 0;
+        document.getElementById("mediumCount").textContent = difficulty.Medium || 0;
+        document.getElementById("hardCount").textContent = difficulty.Hard || 0;
+
+        if (data.topics.length) {
+            document.getElementById("topTopic").textContent = data.topics[0].topic;
+            document.getElementById("topTopicCount").textContent =
+                data.topics[0].count + " problems";
+        }
+    } catch (error) {
+        console.error("Analytics error:", error);
+    }
+}
+
+loadAnalytics();
+
+async function saveSnippet() {
+    const code = editor.value;
+    const name = prompt("Snippet name:", "My Python Snippet");
+
+    if (!name) return;
+
+    const response = await fetch("/save-snippet", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            name: name,
+            language: document.getElementById("language").value,
+            code: code
+        })
+    });
+
+    const data = await response.json();
+
+    if (data.error) {
+        alert(data.error);
+        return;
+    }
+
+    alert("Snippet saved successfully.");
+    location.reload();
+}
+
+async function loadSnippet(id) {
+    const response = await fetch("/snippet/" + id);
+    const data = await response.json();
+
+    if (data.error) {
+        alert(data.error);
+        return;
+    }
+
+    editor.value = data.code;
+    document.getElementById("language").value = data.language;
+    updateEditorUI();
+    document.getElementById("output").textContent =
+        "Loaded: " + data.name;
+    location.hash = "editor";
+}
+
+function openModal(id) {
+    document.getElementById(id).classList.add("show");
+}
+
+function closeModal(id) {
+    document.getElementById(id).classList.remove("show");
+}
+
+window.addEventListener("click", e => {
+    document.querySelectorAll(".modal").forEach(m => {
+        if (e.target === m) m.classList.remove("show");
+    });
+});
+</script>
+
+</body>
+</html>
